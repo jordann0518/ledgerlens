@@ -261,10 +261,12 @@ def _build_figures(m):
     ps = m["product_stats"].sort_values("volume", ascending=True)
     ax.barh(ps.index, ps["volume"].values, color=sns.color_palette("deep", len(ps)))
     ax.set_title("Dollar volume by product line")
-    ax.xaxis.set_major_formatter(MONEY)
+    ax.xaxis.set_major_formatter(
+        mticker.FuncFormatter(lambda x, _p: "$0" if x == 0 else f"${x / 1e6:.0f}M"))
+    ax.set_xlim(0, ps["volume"].max() * 1.22)  # room for the value labels
     for i, v in enumerate(ps["volume"].values):
-        ax.text(v, i, f" ${v:,.0f} ", va="center", ha="right", fontsize=9,
-                color="white", fontweight="bold")
+        ax.text(v + 60000, i, f"${v:,.0f}", va="center", ha="left", fontsize=9,
+                color="#1f2937", fontweight="bold")
     fig.tight_layout()
     figs["Volume by product line"] = fig
 
