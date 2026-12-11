@@ -6,13 +6,23 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 
 from generate_data import main as generate_data  # noqa: E402
+from make_messy import main as make_messy  # noqa: E402
+from clean_data import main as clean_data  # noqa: E402
 from analysis import main as analyze_data  # noqa: E402
 from report import main as build_report  # noqa: E402
 
 if __name__ == "__main__":
-    data_dir = Path(__file__).parent / "data"
-    out_dir = Path(__file__).parent / "output"
+    project_dir = Path(__file__).parent
+    data_dir = project_dir / "data"
+    out_dir = project_dir / "output"
+    messy_path = project_dir / "messy_transactions.xlsx"
     generate_data(data_dir)
+    print()
+    if not messy_path.exists():
+        # fresh clone: rebuild the raw export from the clean data
+        make_messy(messy_path, data_dir)
+        print()
+    clean_data(messy_path, data_dir)
     print()
     analyze_data(data_dir, out_dir)
     print()

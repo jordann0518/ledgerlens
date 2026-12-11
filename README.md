@@ -13,7 +13,7 @@ embedded, no server needed.
 
 ```bash
 pip install -r requirements.txt
-python run_all.py        # generate data -> analyze -> build report.html
+python run_all.py        # generate data -> clean the messy export -> analyze -> build report.html
 # then open report.html
 ```
 
@@ -21,20 +21,48 @@ Or run the stages individually:
 
 ```bash
 python generate_data.py            # writes data/transactions.csv, data/branches.csv
+python clean_data.py               # cleans messy_transactions.xlsx -> data/transactions.csv
 python analysis.py                 # writes output/analysis_results.json + output/charts/
 python report.py                   # writes report.html
 ```
+
+## The messy spreadsheet (the honest part)
+
+Real bank data never arrives clean. The raw export this project starts from
+is **`messy_transactions.xlsx`** — the same 12,500 transactions, but the way
+a real system would spit them out. It is built from the clean dataset by
+**`make_messy.py`** (seeded, so it regenerates identically; `run_all.py`
+rebuilds it automatically if the file is missing):
+
+- column names that don't match anything (`Txn Date`, `Amt ($)`, `Channel `)
+- the same date written three different ways (`01/05/2024`, `Jan 5, 2024`, `2024-01-05`)
+- dollar amounts stored as text with `$` signs and commas, mixed in with plain numbers
+- the same channel spelled `online`, `Online `, and `MOBILE`
+- stray spaces in branch names, blank rows, a few duplicated rows, a junk
+  `Notes` column, and a couple of rows missing values
+
+**`clean_data.py`** fixes all of that — maps the headers, parses every date
+format, strips the `$` and commas back to numbers, normalizes the channels,
+trims the spaces, drops the blank rows, the duplicates, the junk column, and
+the rows missing values they can't be analyzed without — and writes a clean
+`data/transactions.csv`. Nothing is guessed: every fix is a format fix, and
+the cleaned data comes out identical to the original dataset (verified:
+12,500 rows, same totals). The report is built from the *cleaned* data, so
+the whole story is "messy spreadsheet in, clean report out."
 
 ## Project layout
 
 ```
 ledgerlens/
-├── generate_data.py   # synthetic dataset generator (seeded, reproducible)
-├── analysis.py        # pandas analysis + matplotlib figures
-├── report.py          # builds standalone report.html (charts base64-embedded)
-├── run_all.py         # convenience: runs the whole pipeline
-├── data/              # generated CSVs (gitignored; reproducible via script)
-├── report.html        # the finished report — open in a browser
+├── generate_data.py        # synthetic dataset generator (seeded, reproducible)
+├── messy_transactions.xlsx # the raw export: same data, messy formatting
+├── make_messy.py           # builds the messy export from the clean data (seeded)
+├── clean_data.py           # cleans the messy export -> data/transactions.csv
+├── analysis.py             # pandas analysis + matplotlib figures
+├── report.py               # builds standalone report.html (charts base64-embedded)
+├── run_all.py              # convenience: runs the whole pipeline
+├── data/                   # generated CSVs (gitignored; reproducible via script)
+├── report.html             # the finished report — open in a browser
 └── README.md
 ```
 
