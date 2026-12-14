@@ -47,12 +47,12 @@ def build_findings(m: dict) -> list[str]:
     seg = m["segment_stats"]
     prem = seg.loc["Premier"]
     return [
-        f"Transaction volume grew <b>{m['yoy_count_growth']:.1%}</b> year over year "
+        f"Transaction counts grew <b>{m['yoy_count_growth']:.1%}</b> year over year "
         f"({m['total_transactions']:,} transactions, {money(m['total_volume'])} in dollar "
         f"volume across {m['n_branches']} branches and {m['n_customers']:,} customers).",
         f"Digital adoption is the dominant trend: Online + Mobile grew from "
         f"<b>{m['digital_share_2024']:.0%}</b> of transactions in 2024 to "
-        f"<b>{m['digital_share_2025']:.0%}</b> in 2025 (+{m['digital_share_change']:.0f} pts). "
+        f"<b>{m['digital_share_2025']:.0%}</b> in 2025 (+{m['digital_share_change']*100:.0f} pts). "
         f"<b>{tc['channel']}</b> is the fastest-growing channel at "
         f"<b>+{tc['growth']:.0%} YoY</b> ({tc['count_2024']:,} &rarr; {tc['count_2025']:,} "
         f"transactions), while in-branch volume "
@@ -133,7 +133,7 @@ def kpi_cards(m: dict) -> str:
         ("Branches", f"{m['n_branches']}"),
         ("Avg processing time", f"{m['avg_processing_time']:.1f} min"),
         ("Digital share (2025)", f"{m['digital_share_2025']:.0%}"),
-        ("YoY volume growth", f"{m['yoy_count_growth']:.1%}"),
+        ("YoY volume growth", f"{m['yoy_volume_growth']:.1%}"),
     ]
     return "\n".join(
         f'<div class="kpi"><div class="kpi-label">{label}</div>'
@@ -278,8 +278,8 @@ def main() -> Path:
 <div class="wrap">
   <header>
     <h1>LedgerLens — Community Bank Operations &amp; Business Intelligence</h1>
-    <p>Two years of branch transactions ({m['date_min']} &rarr; {m['date_max']}) · "
-    {m['total_transactions']:,} transactions · {m['n_branches']} branches · "
+    <p>Two years of branch transactions ({m['date_min']} &rarr; {m['date_max']}) ·
+    {m['total_transactions']:,} transactions · {m['n_branches']} branches ·
     {m['n_customers']:,} customers</p>
     <p>Generated with Python (pandas, matplotlib, seaborn). All data is synthetic,
     modeled on realistic community-bank dynamics: a branch-to-digital channel
